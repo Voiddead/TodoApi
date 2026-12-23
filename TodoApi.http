@@ -1,0 +1,9 @@
+@host = http://localhost:5127
+
+GET {{host}}/api/users
+###
+GET {{host}}/api/lists
+###
+GET {{host}}/api/tasks
+###
+GET {{host}}/api/tasks?listId=1&isDone=false
