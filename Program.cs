@@ -13,7 +13,15 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 }
 
-app.MapGet("/", () => new[] { "/api/users", "/api/lists", "/api/tasks" });
+app.MapGet("/", async (TodoDbContext db) => new
+{
+    Database = db.Database.GetDbConnection().Database,
+    Migrations = await db.Database.GetAppliedMigrationsAsync(),
+    Users = await db.Users.CountAsync(),
+    Lists = await db.TodoLists.CountAsync(),
+    Tasks = await db.TodoItems.CountAsync(),
+    Routes = new[] { "/api/users", "/api/lists", "/api/tasks" }
+});
 app.MapGet("/api/users", (TodoDbContext db) => db.Users.OrderBy(u => u.Id)
     .Select(u => new { u.Id, u.Name, ListCount = u.Lists.Count }).ToListAsync());
 app.MapGet("/api/lists", (TodoDbContext db) => db.TodoLists.OrderBy(l => l.Id)
